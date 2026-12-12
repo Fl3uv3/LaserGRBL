@@ -32,8 +32,8 @@ namespace CRXGerber
         //private bool m_IsEOF;
         private float m_MaxX;
         private float m_MaxY;
-        private float m_MinX;
-        private float m_MinY;
+        //private float m_MinX;
+        //private float m_MinY;
         //private float m_SizeX;
         //private float m_SizeY;
         private Color m_ClearColor;
@@ -76,8 +76,8 @@ namespace CRXGerber
             //m_IsEOF = false;
             m_MaxX = -999999;
             m_MaxY = -999999;
-            m_MinX = 999999;
-            m_MinY = 999999;
+            //m_MinX = 999999;
+            //m_MinY = 999999;
             //m_SizeX = 0;
             //m_SizeY = 0;
             m_Dpi = 1000.0f;
@@ -382,8 +382,8 @@ namespace CRXGerber
 
                                     if (x > m_MaxX)
                                         m_MaxX = x + DSizeX;
-                                    if (x < m_MinX)
-                                        m_MinX = x - DSizeX;
+                                    //if (x < m_MinX)
+                                        //m_MinX = x - DSizeX;
                                 }
 
                                 regx = new Regex(@"Y(-?[0-9]+(?:\.[0-9]+)?)");
@@ -397,8 +397,8 @@ namespace CRXGerber
 
                                     if (y > m_MaxY)
                                         m_MaxY = y + DSizeY;
-                                    if (y < m_MinY)
-                                        m_MinY = y - DSizeY;
+                                   //if (y < m_MinY)
+                                        //m_MinY = y - DSizeY;
                                 }
 
                                 //X<xx>Y<yy>D<code>
