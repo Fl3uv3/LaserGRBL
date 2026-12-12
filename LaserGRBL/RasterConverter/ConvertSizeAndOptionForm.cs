@@ -152,13 +152,14 @@ namespace LaserGRBL.RasterConverter
 			{
                 IIOffsetX.CurrentValue = IP.TargetOrigin.X;
                 IIOffsetY.CurrentValue = IP.TargetOrigin.Y;
-                CbAutosize.Checked = true;
             }
 			else
 			{
                 IIOffsetX.CurrentValue = Settings.GetObject("GrayScaleConversion.Gcode.Offset.X", 0F);
                 IIOffsetY.CurrentValue = Settings.GetObject("GrayScaleConversion.Gcode.Offset.Y", 0F);
             }
+            
+			CbAutosize.Checked = true;
 
             RefreshPerc();
 			ShowDialog(parent);

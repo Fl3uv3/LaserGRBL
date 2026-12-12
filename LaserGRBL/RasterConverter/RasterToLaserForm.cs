@@ -26,7 +26,7 @@ namespace LaserGRBL.RasterConverter
 		bool preventClose;
 		bool supportPWM = Settings.GetObject("Support Hardware PWM", true);
 
-		private RasterToLaserForm(GrblCore core, string filename, bool append, PointF MMOrigin = default)
+		private RasterToLaserForm(GrblCore core, string filename, bool append)
 		{
 			InitializeComponent();
 			mCore = core;
@@ -61,9 +61,7 @@ namespace LaserGRBL.RasterConverter
 			ImageProcessor.PreviewReady += OnPreviewReady;
 			ImageProcessor.PreviewBegin += OnPreviewBegin;
 			ImageProcessor.GenerationComplete += OnGenerationComplete;
-			
-			IP.TargetOrigin = MMOrigin;
-					
+								
 			LblGrayscale.Visible = CbMode.Visible = !IP.IsGrayScale;
 
 			CbResize.SuspendLayout();
@@ -181,9 +179,9 @@ namespace LaserGRBL.RasterConverter
 			WB.Running = true;
 		}
 
-		internal static void CreateAndShowDialog(GrblCore core, string filename, bool append, PointF MMOrigin = default)
+		internal static void CreateAndShowDialog(GrblCore core, string filename, bool append)
 		{
-			using (RasterToLaserForm f = new RasterToLaserForm(core, filename, append, MMOrigin))
+			using (RasterToLaserForm f = new RasterToLaserForm(core, filename, append))
 			{
 				f.Icon = FormsHelper.MainForm.Icon;
                 f.ShowDialog(FormsHelper.MainForm);

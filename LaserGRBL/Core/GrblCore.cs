@@ -813,15 +813,7 @@ namespace LaserGRBL
                     {
                         Settings.SetObject("Core.LastOpenFile", bmpname);
 
-                        PointF MMOrigin = new PointF(m_Gerber.m_MinX, m_Gerber.m_MinY);
-                                               
-						if (!m_Gerber.m_IsInch)
-						{
-                            MMOrigin.X *= 0.0254f;
-                            MMOrigin.Y *= 0.0254f;
-                        }
-
-                        RasterConverter.RasterToLaserForm.CreateAndShowDialog(this, bmpname, append, MMOrigin);
+                        RasterConverter.RasterToLaserForm.CreateAndShowDialog(this, bmpname, append);
 
                         UsageCounters.RasterFile++;
                         if (System.IO.File.Exists(bmpname))

@@ -22,7 +22,7 @@ namespace CRXGerber
         //private bool m_IsAbsolute;
 
         private float[] m_FormatRatio;
-        public bool m_IsInch;
+        private bool m_IsInch;
 
         //private bool m_IsLinear;
         //private bool m_IsClockWise;
@@ -32,10 +32,10 @@ namespace CRXGerber
         //private bool m_IsEOF;
         private float m_MaxX;
         private float m_MaxY;
-        public float m_MinX;
-        public float m_MinY;
-        private float m_SizeX;
-        private float m_SizeY;
+        private float m_MinX;
+        private float m_MinY;
+        //private float m_SizeX;
+        //private float m_SizeY;
         private Color m_ClearColor;
         private Color m_FlashColor;
         private float m_Dpi;
@@ -78,8 +78,8 @@ namespace CRXGerber
             m_MaxY = -999999;
             m_MinX = 999999;
             m_MinY = 999999;
-            m_SizeX = 0;
-            m_SizeY = 0;
+            //m_SizeX = 0;
+            //m_SizeY = 0;
             m_Dpi = 1000.0f;
             m_PixelUnitRatio = 1000.0f;
             m_GlobalPolarity = true;
@@ -90,6 +90,8 @@ namespace CRXGerber
 
             float x = 0;
             float y = 0;
+            float DSizeX = 0;
+            float DSizeY = 0;
             int code = 0;
             int CurrentApperture = 0;
             bool LayerPolarity = false;
@@ -379,9 +381,9 @@ namespace CRXGerber
                                         x *= m_PixelUnitRatio;
 
                                     if (x > m_MaxX)
-                                        m_MaxX = x;
+                                        m_MaxX = x + DSizeX;
                                     if (x < m_MinX)
-                                        m_MinX = x;
+                                        m_MinX = x - DSizeX;
                                 }
 
                                 regx = new Regex(@"Y(-?[0-9]+(?:\.[0-9]+)?)");
@@ -394,9 +396,9 @@ namespace CRXGerber
                                         y *= m_PixelUnitRatio;
 
                                     if (y > m_MaxY)
-                                        m_MaxY = y;
+                                        m_MaxY = y + DSizeY;
                                     if (y < m_MinY)
-                                        m_MinY = y;
+                                        m_MinY = y - DSizeY;
                                 }
 
                                 //X<xx>Y<yy>D<code>
@@ -408,7 +410,34 @@ namespace CRXGerber
                                     code = int.Parse(match.Groups[1].Value);
 
                                     if (code > 3)
+                                    {
                                         CurrentApperture = code;
+
+                                        string prefix = $"D{CurrentApperture} ->";
+
+                                        foreach (string item in m_Apperture)
+                                        {
+                                            if (item.StartsWith(prefix))
+                                            {
+                                                string dataPart = item.Substring(prefix.Length);
+                                                string[] parts = dataPart.Split(',');
+
+                                                if (parts.Length >= 4)
+                                                {
+                                                    DSizeX = float.Parse(parts[2], CultureInfo.InvariantCulture) * m_PixelUnitRatio;
+                                                    DSizeY = float.Parse(parts[3], CultureInfo.InvariantCulture) * m_PixelUnitRatio;
+
+                                                    if (DSizeY == 0)
+                                                        DSizeY = DSizeX;
+
+                                                    DSizeX /= 2;
+                                                    DSizeY /= 2;
+
+                                                }
+                                                break;
+                                            }
+                                        }
+                                    }
                                 }
 
                                 if (code == 1)
@@ -428,8 +457,8 @@ namespace CRXGerber
                 }
                 catch (IOException) { }
 
-                m_SizeX = m_MaxX - m_MinX;
-                m_SizeY = m_MaxY - m_MinY;
+                //m_SizeX = m_MaxX - m_MinX;
+                //m_SizeY = m_MaxY - m_MinY;
             }
 
             ProcessLayer();
@@ -448,7 +477,8 @@ namespace CRXGerber
 
         public void ProcessLayer()
         {
-            m_FinalImg = new Bitmap((int)m_SizeX, (int)m_SizeY);
+            //m_FinalImg = new Bitmap((int)(m_MinX+m_SizeX), (int)(m_MinY+m_SizeY));
+            m_FinalImg = new Bitmap((int)m_MaxX, (int)m_MaxY);
             m_FinalImg.SetResolution(m_Dpi, m_Dpi);
 
             if (m_GuiImage != null)
@@ -502,8 +532,8 @@ namespace CRXGerber
                     {
                         Func = match.Groups[1].Value[0];
                         DrawTools = int.Parse(match.Groups[2].Value);
-                        xx = float.Parse(match.Groups[3].Value, CultureInfo.InvariantCulture) - m_MinX;
-                        yy = m_SizeY - (float.Parse(match.Groups[4].Value, CultureInfo.InvariantCulture) - m_MinY);
+                        xx = float.Parse(match.Groups[3].Value, CultureInfo.InvariantCulture);/* - m_MinX;*/
+                        yy = m_MaxY - (float.Parse(match.Groups[4].Value, CultureInfo.InvariantCulture)/* - m_MinY*/);
                     }
 
                     regx = new Regex(@"Pol:(.*)");
